@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier &amp; Archive</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#131210;font-family:Inter,sans-serif;color:#e9e4d8;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:baseline;gap:14px;padding:10px 18px;border-bottom:1px solid #2e2a24}
+header h1{font-family:Fraunces,serif;font-weight:600;font-size:20px;margin:0;letter-spacing:.04em}
+header h1 em{font-style:normal;font-weight:300;color:#c9975a}
+header .s{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#8a8072}
+header .sp{flex:1}
+.hbtn{background:transparent;border:1px solid #4a4032;color:#e9e4d8;padding:7px 14px;cursor:pointer;font-size:11px;font-family:'IBM Plex Mono',monospace}
+.hbtn.on{background:#7a5a2e;border-color:#7a5a2e}
+#main{flex:1;display:flex;min-height:0}
+#tools{width:210px;border-right:1px solid #2e2a24;padding:12px;overflow-y:auto;flex-shrink:0}
+.tl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;color:#8a8072;text-transform:uppercase;margin:12px 0 6px}
+.tl:first-child{margin-top:0}
+.bbtn{display:block;width:100%;text-align:left;background:#1a1712;border:1px solid #2e2a24;color:#cfc8b8;padding:7px 10px;margin-bottom:4px;cursor:pointer;font-size:11.5px;font-family:Inter,sans-serif}
+.bbtn.on{border-color:#c9975a;color:#e9e4d8;background:#241f16}
+#swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.sw{aspect-ratio:1;border:1px solid #000;cursor:pointer}
+.sw.on{outline:2px solid #c9975a}
+input[type=range]{width:100%;accent-color:#c9975a}
+#prompt{border:1px solid #4a4032;padding:9px 10px;font-size:11px;line-height:1.6;color:#d8d0be;background:#1a1712}
+#prompt b{color:#c9975a;font-weight:500}
+#timer{font-family:'IBM Plex Mono',monospace;font-size:22px;color:#e2c89a;text-align:center;padding:4px 0}
+#easel{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;position:relative;background:#0e0d0b}
+#cvwrap{background:#f4efe4;box-shadow:0 0 0 10px #241f16,0 0 0 12px #4a4032;cursor:crosshair}
+canvas{display:block}
+#side{width:250px;border-left:1px solid #2e2a24;padding:12px;overflow-y:auto;flex-shrink:0}
+.npc{border:1px solid #3a342a;padding:9px 10px;margin-bottom:8px;background:#1a1712}
+.npc h4{font-family:Fraunces,serif;font-weight:600;font-size:14px;margin:0 0 2px}
+.npc .who{font-family:'IBM Plex Mono',monospace;font-size:9px;color:#8a8072;margin-bottom:5px}
+.npc p{font-size:11px;color:#cfc8b8;margin:0 0 7px;line-height:1.55}
+.npc button{width:100%;background:#7a5a2e;border:none;color:#e9e4d8;padding:6px;cursor:pointer;font-size:11px}
+#critique{border:1px solid #4a4032;padding:9px 10px;background:#1a1712;font-size:11px;line-height:1.65;color:#cfc8b8;margin-top:10px;display:none}
+#museum{position:fixed;inset:0;background:#0b0a09;z-index:20;display:none;flex-direction:column}
+#museum .mhead{display:flex;align-items:baseline;gap:14px;padding:16px 24px;border-bottom:1px solid #2e2a24}
+#museum h2{font-family:Fraunces,serif;font-weight:300;font-size:26px;margin:0}
+#wall{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;gap:34px;padding:44px;align-content:flex-start;justify-content:center;background:
+ repeating-linear-gradient(0deg,#141210 0 3px,transparent 3px 90px),#16130f}
+.frame{background:#241f16;padding:12px;border:3px solid #5a4a2e;box-shadow:0 8px 22px rgba(0,0,0,.6);text-align:center}
+.frame img{width:230px;display:block;background:#f4efe4}
+.frame .cap{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:#b8ad92;margin-top:8px;letter-spacing:.06em}
+#empty{margin:auto;font-family:Fraunces,serif;font-weight:300;font-size:20px;color:#8a8072}
+</style></head><body>
+<header><h1>Atelier <em>&amp; Archive</em></h1><div class="s">paint fast. hang what survives.</div><div class="sp"></div>
+<button class="hbtn" id="hang">hang in museum</button><button class="hbtn" id="openM">the museum</button></header>
+<div id="main">
+<div id="tools">
+<div class="tl">Brushes</div>
+<button class="bbtn on" data-b="round">Round</button>
+<button class="bbtn" data-b="flat">Flat</button>
+<button class="bbtn" data-b="marker">Marker</button>
+<button class="bbtn" data-b="spray">Spray</button>
+<button class="bbtn" data-b="calli">Calligraphy</button>
+<button class="bbtn" data-b="pixel">Pixel (grid snap)</button>
+<button class="bbtn" data-b="eraser">Eraser</button>
+<div class="tl">Size <span id="szv" style="color:#c9975a">8</span></div>
+<input type="range" id="sz" min="1" max="60" value="8">
+<div class="tl">Palette</div>
+<div id="swatches"></div>
+<div class="tl">Challenge</div>
+<div id="prompt"></div>
+<div id="timer">--:--</div>
+<button class="bbtn" id="startT">start 60s sprint</button>
+<button class="bbtn" id="crit">critique my piece</button>
+<div id="critique"></div>
+</div>
+<div id="easel"><div id="cvwrap"><canvas id="cv" width="860" height="600"></canvas></div></div>
+<div id="side">
+<div class="tl">Commissions</div>
+<div class="npc"><h4>The Ferryman</h4><div class="who">collector · pays in favors</div><p>Wants a harbor at dusk, mostly grays, one warm light. Small canvas, big mood.</p><button data-c="The Ferryman">offer current piece</button></div>
+<div class="npc"><h4>Mrs. Alvarado</h4><div class="who">cafe owner · pays in espresso</div><p>Needs a menu-board rooster. Reds and golds. Confident strokes, nothing precious.</p><button data-c="Mrs. Alvarado">offer current piece</button></div>
+<div class="npc"><h4>The Night Librarian</h4><div class="who">archivist · pays in silence</div><p>Requests a moth, wings open, on the darkest blue you own. Symmetry appreciated.</p><button data-c="The Night Librarian">offer current piece</button></div>
+<button class="bbtn" id="clear">fresh canvas</button>
+</div>
+</div>
+<div id="museum"><div class="mhead"><h2>The Archive Wing</h2><div class="s">everything you hung, in the order you dared</div><div class="sp" style="flex:1"></div><button class="hbtn" id="closeM">back to the easel</button></div>
+<div id="wall"></div></div>
+<script>
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+cx.fillStyle='#f4efe4';cx.fillRect(0,0,860,600);
+const COLORS=['#1c1a16','#f4efe4','#8a2f24','#c96a2a','#d8b13a','#3a5a34','#2a4a66','#4a3462','#6b4a2e','#8a8072','#c9975a','#b04a3a'];
+let brush='round',size=8,color='#1c1a16',down=false,lx=0,ly=0,timer=null,tleft=0;
+const sw=document.getElementById('swatches');
+COLORS.forEach((c,i)=>{const d=document.createElement('div');d.className='sw'+(i===0?' on':'');d.style.background=c;
+ d.onclick=()=>{color=c;document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));d.classList.add('on');};sw.appendChild(d);});
+document.querySelectorAll('.bbtn[data-b]').forEach(b=>b.onclick=()=>{brush=b.dataset.b;
+ document.querySelectorAll('.bbtn[data-b]').forEach(x=>x.classList.remove('on'));b.classList.add('on');});
+document.getElementById('sz').oninput=e=>{size=+e.target.value;document.getElementById('szv').textContent=size;};
+const PROMPTS=['a lighthouse that has given up','the last train, seen from the platform','your favorite meal, remembered wrong','a cat with a secret','the quietest room you know','a storm arriving in four strokes','the neighbor\u2019s dog at 3am','a bridge to somewhere better'];
+function newPrompt(){document.getElementById('prompt').innerHTML='<b>PROMPT</b><br>'+PROMPTS[Math.floor(Math.random()*PROMPTS.length)];}
+newPrompt();
+function pos(e){const r=cv.getBoundingClientRect();
+ return [(e.clientX-r.left)*(860/r.width),(e.clientY-r.top)*(600/r.height)];}
+function stamp(x,y,px,py){
+ cx.strokeStyle=cx.fillStyle=brush==='eraser'?'#f4efe4':color;
+ cx.lineCap='round';
+ if(brush==='round'||brush==='eraser'){cx.lineWidth=size;cx.beginPath();cx.moveTo(px,py);cx.lineTo(x,y);cx.stroke();}
+ else if(brush==='flat'){cx.save();cx.translate(x,y);cx.rotate(-.6);cx.fillRect(-size/2,-size/8,size,size/4);cx.restore();}
+ else if(brush==='marker'){cx.globalAlpha=.5;cx.lineWidth=size*1.4;cx.beginPath();cx.moveTo(px,py);cx.lineTo(x,y);cx.stroke();cx.globalAlpha=1;}
+ else if(brush==='spray'){for(let i=0;i<14;i++){const a=Math.random()*7,r=Math.random()*size*1.6;
+  cx.globalAlpha=.35;cx.fillRect(x+Math.cos(a)*r,y+Math.sin(a)*r,1.4,1.4);}cx.globalAlpha=1;}
+ else if(brush==='calli'){const w=size*(0.4+Math.abs(x-px)/8);cx.lineWidth=Math.min(w,size*1.8);cx.beginPath();cx.moveTo(px,py);cx.lineTo(x,y);cx.stroke();}
+ else if(brush==='pixel'){const g=Math.max(4,Math.round(size));cx.fillRect(Math.floor(x/g)*g,Math.floor(y/g)*g,g,g);}}
+cv.addEventListener('pointerdown',e=>{down=true;[lx,ly]=pos(e);stamp(lx,ly,lx,ly);});
+cv.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=pos(e);stamp(x,y,lx,ly);lx=x;ly=y;});
+addEventListener('pointerup',()=>down=false);
+document.getElementById('clear').onclick=()=>{cx.fillStyle='#f4efe4';cx.fillRect(0,0,860,600);};
+document.getElementById('startT').onclick=()=>{
+ clearInterval(timer);tleft=60;document.getElementById('timer').textContent='1:00';
+ timer=setInterval(()=>{tleft--;
+  document.getElementById('timer').textContent=Math.floor(tleft/60)+':'+String(tleft%60).padStart(2,'0');
+  if(tleft<=0){clearInterval(timer);document.getElementById('timer').textContent='TIME';
+   critique(true);}},1000);};
+function critique(timed){
+ const d=cx.getImageData(0,0,860,600).data;
+ let painted=0;const cols=new Set();
+ for(let i=0;i<d.length;i+=40){if(!(d[i]>235&&d[i+1]>230&&d[i+2]>220)){painted++;cols.add((d[i]>>4)+'-'+(d[i+1]>>4)+'-'+(d[i+2]>>4));}}
+ const cov=painted/(d.length/40),variety=cols.size;
+ let sc=Math.min(100,Math.round(cov*160+Math.min(40,variety*2)));
+ const el=document.getElementById('critique');el.style.display='block';
+ const line=sc>70?'the curator nods slowly, which from her is applause.':
+  sc>45?'competent. the museum basement has room.':sc>20?'brave. the prompt is still waiting, frankly.':'the canvas remains mostly a rumor.';
+ el.innerHTML='<b style="color:#c9975a">CRITIQUE '+(timed?'(timed) ':'')+'- '+sc+' / 100</b><br>'+line+
+ '<br><span style="color:#8a8072">coverage '+Math.round(cov*100)+'% · palette variety '+variety+'</span>';}
+document.getElementById('crit').onclick=()=>critique(false);
+function museum(){return JSON.parse(localStorage.getItem('atelier')||'[]');}
+document.getElementById('hang').onclick=()=>{
+ const m=museum();
+ m.push({t:new Date().toLocaleDateString(),d:cv.toDataURL('image/png')});
+ localStorage.setItem('atelier',JSON.stringify(m));openM();};
+document.querySelectorAll('.npc button').forEach(b=>b.onclick=()=>{
+ const m=museum();m.push({t:'commission: '+b.dataset.c,d:cv.toDataURL('image/png')});
+ localStorage.setItem('atelier',JSON.stringify(m));openM();});
+function openM(){const w=document.getElementById('wall');w.innerHTML='';
+ const m=museum();
+ if(!m.length){w.innerHTML='<div id="empty">bare walls. paint something worth a frame.</div>';}
+ m.forEach(p=>{const f=document.createElement('div');f.className='frame';
+  f.innerHTML='<img src="'+p.d+'"><div class="cap">'+p.t+'</div>';w.appendChild(f);});
+ document.getElementById('museum').style.display='flex';}
+document.getElementById('openM').onclick=openM;
+document.getElementById('closeM').onclick=()=>document.getElementById('museum').style.display='none';
+if(location.search.includes('qa=1')){
+ // a finished little painting + critique shown
+ cx.strokeStyle='#8a2f24';cx.lineWidth=10;cx.beginPath();cx.arc(300,220,90,0,7);cx.stroke();
+ cx.strokeStyle='#2a4a66';cx.lineWidth=16;cx.beginPath();cx.moveTo(120,480);cx.bezierCurveTo(300,380,560,540,760,420);cx.stroke();
+ cx.fillStyle='#d8b13a';for(let i=0;i<30;i++)cx.fillRect(560+Math.random()*200,80+Math.random()*160,6,6);
+ cx.fillStyle='#3a5a34';cx.fillRect(620,300,140,190);
+ document.getElementById('prompt').innerHTML='<b>PROMPT</b><br>a lighthouse that has given up';
+ document.getElementById('timer').textContent='0:41';
+ critique(false);}
+if(location.search.includes('qa=2')){
+ cx.strokeStyle='#8a2f24';cx.lineWidth=10;cx.beginPath();cx.arc(300,220,90,0,7);cx.stroke();
+ cx.strokeStyle='#2a4a66';cx.lineWidth=16;cx.beginPath();cx.moveTo(120,480);cx.bezierCurveTo(300,380,560,540,760,420);cx.stroke();
+ cx.fillStyle='#d8b13a';for(let i=0;i<30;i++)cx.fillRect(560+Math.random()*200,80+Math.random()*160,6,6);
+ const d=cv.toDataURL();
+ localStorage.setItem('atelier',JSON.stringify([{t:'9/12/2026',d},{t:'commission: The Ferryman',d},{t:'9/11/2026',d}]));
+ openM();}
+</script></body></html>
